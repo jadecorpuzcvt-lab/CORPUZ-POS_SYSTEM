@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      background: #fafafa;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 64px 24px 80px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .header { margin-bottom: 40px; }
+
+    .header-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #111;
+      margin-bottom: 10px;
+    }
+
+    .header-sub {
+      font-size: 0.78rem;
+      color: #888;
+      line-height: 1.6;
+    }
+
+    .menu { margin-bottom: 36px; }
+
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .menu-item:first-child { border-top: 1px solid #e8e8e8; }
+    .menu-item-name { font-size: 0.9rem; color: #222; }
+    .menu-item-price { font-size: 0.85rem; color: #888; font-variant-numeric: tabular-nums; }
+
+    .form { margin-bottom: 32px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-of-type { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 8px;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #111;
+      background: #fff;
+      outline: none;
+      font-family: inherit;
+    }
+
+    select:focus, input[type="number"]:focus { border-color: #aaa; }
+
+    .btn-add {
+      width: 100%;
+      padding: 11px;
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.02em;
+      transition: background 0.15s;
+    }
+
+    .btn-add:hover { background: #333; }
+
+    .order-section { display: none; }
+    .order-section.visible { display: block; }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .order-title {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #999;
+    }
+
+    .btn-clear {
+      font-size: 0.75rem;
+      color: #bbb;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+      transition: color 0.12s;
+    }
+
+    .btn-clear:hover { color: #888; }
+
+    .order-list {
+      border-top: 1px solid #e8e8e8;
+      list-style: none;
+    }
+
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .order-row-left { display: flex; align-items: baseline; gap: 8px; }
+    .order-row-name { font-size: 0.88rem; color: #111; }
+    .order-row-qty { font-size: 0.78rem; color: #aaa; }
+    .order-row-right { display: flex; align-items: center; gap: 14px; }
+    .order-row-subtotal { font-size: 0.85rem; color: #555; font-variant-numeric: tabular-nums; }
+
+    .btn-remove {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #ccc;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0;
+      font-family: inherit;
+      transition: color 0.12s;
+    }
+
+    .btn-remove:hover { color: #111; }
+
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      margin-top: 4px;
+    }
+
+    .total-label { font-size: 0.85rem; font-weight: 600; color: #111; }
+    .total-amount { font-size: 1.1rem; font-weight: 600; color: #111; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <p class="header-label">Canteen &mdash; Street Foods</p>
+      <h1>Welcome to the canteen!<br>Here are our street foods menu.</h1>
+      <p class="header-sub">
+        Prices are shown below.
+        <em> Click Add a food item once you're sure with your orders.</em>
+      </p>
+    </div>
+
+    <div class="menu" id="menu-list"></div>
+
+    <div class="form">
+      <div class="form-group">
+        <label for="choice">Choice</label>
+        <select id="choice"></select>
+      </div>
+      <div class="form-group">
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" value="1" min="1" />
+      </div>
+      <button class="btn-add" id="btn-add">Add a food item</button>
+    </div>
+
+    <div class="order-section" id="order-section">
+      <div class="order-header">
+        <span class="order-title">Your Order</span>
+        <button class="btn-clear" id="btn-clear">Clear all</button>
+      </div>
+      <ul class="order-list" id="order-list"></ul>
+      <div class="order-total">
+        <span class="total-label">Total</span>
+        <span class="total-amount" id="total-amount">&#8369;0</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    var menu = {
+      "Burger": 60,
+      "Fries": 50,
+      "Shanghai": 30,
+      "Fishbol": 20,
+      "Kikiam": 25,
+      "Corndog": 90,
+
+    };
+
+    var orderList = [];
+    var nextId = 1;
+
+    var menuListEl     = document.getElementById("menu-list");
+    var choiceEl       = document.getElementById("choice");
+    var quantityEl     = document.getElementById("quantity");
+    var btnAdd         = document.getElementById("btn-add");
+    var btnClear       = document.getElementById("btn-clear");
+    var orderSection   = document.getElementById("order-section");
+    var orderListEl    = document.getElementById("order-list");
+    var totalAmountEl  = document.getElementById("total-amount");
+
+    function buildMenu() {
+      var keys = Object.keys(menu);
+      for (var i = 0; i < keys.length; i++) {
+        var name  = keys[i];
+        var price = menu[name];
+
+        var row       = document.createElement("div");
+        row.className = "menu-item";
+
+        var nameSpan       = document.createElement("span");
+        nameSpan.className = "menu-item-name";
+        nameSpan.textContent = name;
+
+        var priceSpan        = document.createElement("span");
+        priceSpan.className  = "menu-item-price";
+        priceSpan.textContent = "\u20B1" + price;
+
+        row.appendChild(nameSpan);
+        row.appendChild(priceSpan);
+        menuListEl.appendChild(row);
+
+        var option       = document.createElement("option");
+        option.value     = name;
+        option.textContent = name;
+        choiceEl.appendChild(option);
+      }
+    }
+
+    function findOrderIndex(name) {
+      for (var i = 0; i < orderList.length; i++) {
+        if (orderList[i].name === name) return i;
+      }
+      return -1;
+    }
+
+    function computeTotal() {
+      var total = 0;
+      for (var i = 0; i < orderList.length; i++) {
+        total = total + orderList[i].price * orderList[i].quantity;
+      }
+      return total;
+    }
+
+    function renderOrder() {
+      orderListEl.innerHTML = "";
+
+      for (var i = 0; i < orderList.length; i++) {
+        var item     = orderList[i];
+        var subtotal = item.price * item.quantity;
+
+        var li       = document.createElement("li");
+        li.className = "order-row";
+
+        var left       = document.createElement("div");
+        left.className = "order-row-left";
+
+        var nameSpan         = document.createElement("span");
+        nameSpan.className   = "order-row-name";
+        nameSpan.textContent = item.name;
+
+        var qtySpan         = document.createElement("span");
+        qtySpan.className   = "order-row-qty";
+        qtySpan.textContent = "\u00D7 " + item.quantity;
+
+        left.appendChild(nameSpan);
+        left.appendChild(qtySpan);
+
+        var right       = document.createElement("div");
+        right.className = "order-row-right";
+
+        var subtotalSpan         = document.createElement("span");
+        subtotalSpan.className   = "order-row-subtotal";
+        subtotalSpan.textContent = "\u20B1" + subtotal;
+
+        var removeBtn       = document.createElement("button");
+        removeBtn.className = "btn-remove";
+        removeBtn.textContent = "\u00D7";
+        removeBtn.title     = "Remove";
+
+        (function(itemId) {
+          removeBtn.onclick = function() { removeItem(itemId); };
+        })(item.id);
+
+        right.appendChild(subtotalSpan);
+        right.appendChild(removeBtn);
+        li.appendChild(left);
+        li.appendChild(right);
+        orderListEl.appendChild(li);
+      }
+
+      totalAmountEl.textContent = "\u20B1" + computeTotal();
+      orderSection.className = orderList.length > 0
+        ? "order-section visible"
+        : "order-section";
+    }
+
+    function addItem() {
+      var name  = choiceEl.value;
+      var qty   = parseInt(quantityEl.value, 10);
+      if (!qty || qty < 1) return;
+
+      var price         = menu[name];
+      var existingIndex = findOrderIndex(name);
+
+      if (existingIndex !== -1) {
+        orderList[existingIndex].quantity =
+          orderList[existingIndex].quantity + qty;
+      } else {
+        orderList.push({ id: nextId, name: name, price: price, quantity: qty });
+        nextId = nextId + 1;
+      }
+
+      quantityEl.value = 1;
+      renderOrder();
+    }
+
+    function removeItem(id) {
+      var newList = [];
+      for (var i = 0; i < orderList.length; i++) {
+        if (orderList[i].id !== id) newList.push(orderList[i]);
+      }
+      orderList = newList;
+      renderOrder();
+    }
+
+    function clearOrder() {
+      orderList = [];
+      renderOrder();
+    }
+
+    btnAdd.onclick   = addItem;
+    btnClear.onclick = clearOrder;
+
+    buildMenu();
+  </script>
+</body>
+</html>
